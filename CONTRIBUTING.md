@@ -29,16 +29,16 @@ Every stack must pass all 6,200 shared test cases with identical decisions: 900 
 
 Pick the path that fits you best:
 
-- **New attack cases:** add a new attack type with a test signal and the expected decision. New cases must come from the committed generator with the fixed seed, never hand edited JSON. See the open issue for new attack test families.
+- **New attack cases:** add a new attack type with a test signal and the expected decision. New cases must come from the committed generator with the fixed seed, never hand edited JSON. Propose a new family by opening an issue first, with the generator template and the expected decision for each case.
 - **Language ports:** add a new stack that implements the shared spec, or polish an existing one. See the open issue for the C# port.
 - **Hard review:** read the gate code and the spec, try to break the logic, and file what you find with a test that proves it.
 - **Documentation:** improve the docs, fix a typo, or add a diagram in text form. Clear docs help new contributors more than most code changes.
 - **Benchmarks:** measure the gate, make it faster or lighter, and show the before and after numbers in your pull request.
-- **Examples and adapters:** add a middleware example or an adapter for a new framework, following the FastAPI and Spring examples. See the open issues for the FastAPI middleware example, the Stripe test mode demo, and the command line tool.
+- **Examples and adapters:** add a middleware example or an adapter for a new framework, following the FastAPI and Spring examples. See the open issues for the FastAPI middleware example and the command line tool.
 
 ## 🌱 Good first issues
 
-Small first tasks are listed in the repository issues labelled `good first issue`, each with the files involved and how it is verified. Right now those are the C# port, the Stripe test mode demo, the command line tool, new attack test families, and the FastAPI middleware example.
+Small first tasks are listed in the repository issues labelled `good first issue`, each with the files involved and how it is verified. Right now those are the C# port, the Kotlin port, the command line tool, the cross stack differential fuzz test, and the FastAPI middleware example.
 
 Four more first tasks, any time:
 
