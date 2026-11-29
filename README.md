@@ -72,6 +72,18 @@ Existing suites, unchanged and still passing: BankGuard gateway tests passed, Ba
 
 Note: the tests use synthetic marker signals, not real exploits against a real bank. They prove gate logic and cross stack agreement. Real proof for a real bank still needs permission based penetration testing, code review, and production monitoring. See docs/GATE_SPEC.md for the specification and each stack README for its commands and limits.
 
+## 🔍 How to check a test case
+
+A count in a README is a claim. This repo lets any visitor verify it without trusting us.
+
+- **See the last verification:** [stacks/shared/VERIFICATION.md](stacks/shared/VERIFICATION.md) records the last time every stack was run against the shared vectors, with the date, the main head commit, and the exact commands. It is regenerated after every change to the vectors or the gate code.
+- **Trace one case:** `python3 stacks/shared/check_case.py 6201` prints the case signals in plain words, the risk score with every rule that added to it, the decision rule that fired, and whether the gate decision matches the expected decision in the file.
+- **List a whole family:** `python3 stacks/shared/check_case.py --family qr_payment_spoof` checks all 100 cases of that family, one line each, and reports any mismatch.
+- **Run the full check yourself:** `python3 stacks/shared/gate_reference.py stacks/shared/test_vectors.json` must print ALL VECTORS PASS. Or run `python3 stacks/shared/make_verification.py --commit <main head sha>` to rerun every stack and rewrite the report.
+- **Prove the vectors were not hand edited:** `cd stacks/shared && python3 generate_vectors.py` regenerates the file from a fixed seed. A regenerated file must be identical to the committed one. Any difference means the file was edited by hand.
+
+A green report proves the gate code in all five stacks agrees with the expected decisions in the committed vector file. It does not prove the gate stops a real attack: every signal in the vectors is synthetic.
+
 ## ⚡ Try it in two minutes
 
 You need Python 3 only for the first two commands. Go, Rust, Java, and TypeScript are needed only for their own stacks.
