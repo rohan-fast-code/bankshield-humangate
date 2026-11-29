@@ -185,6 +185,9 @@ def describe_case(case):
     lines.append(f"  gate decision: {DECISIONS[got]} ({got})")
     match = got == case["e"]
     lines.append(f"  verdict: {'MATCH' if match else 'MISMATCH, expected ' + DECISIONS[case['e']] + ' but gate says ' + DECISIONS[got]}")
+    lines.append("  note: this case is synthetic. The signals are invented to model a real")
+    lines.append("  fraud pattern, not a recorded real attack. The gate code really ran")
+    lines.append("  on these signals and really produced this decision.")
     return match, "\n".join(lines)
 
 

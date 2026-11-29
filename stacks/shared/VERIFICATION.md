@@ -9,7 +9,7 @@ to the vectors or the gate code:
 python3 stacks/shared/make_verification.py --commit <main head sha>
 ```
 
-- Verified on: 2026-11-29 07:09 UTC
+- Verified on: 2026-11-29 07:14 UTC
 - Main head: 6cd22dfb764ba9f9675d61c2db8dd75ae295b131
 - Vector file: stacks/shared/test_vectors.json
 - Total cases: 6800
@@ -54,3 +54,35 @@ expected decisions in the committed vector file. It does not prove the
 gate stops a real attack: every signal in the vectors is synthetic.
 Real proof for a real bank still needs permission based penetration
 testing, code review, and production monitoring.
+
+## What is real and what is not
+
+A visitor should be able to tell the difference, so here it is plainly:
+
+Real, actually executed by code:
+- Every one of the 6,800 cases is run through real gate code in all
+  five stacks, and the code really produces the decision. The split
+  above is measured, not written by hand.
+- The generator cross checks every case against the reference gate
+  and refuses to write a file with a mismatch.
+- The Python WebAuthn tests use the real webauthn library and real
+  cryptographic verification, with a simulated authenticator.
+
+Not real, synthetic:
+- Every signal in every case is invented. No case is a recorded real
+  attack, a real transaction, or real bank data. The family names
+  describe real fraud patterns, but each case only models that
+  pattern with marker signals.
+- No real phone, security key, bank, or money was involved. The
+  authenticator in the WebAuthn tests is simulated.
+- The gate has never faced a real attacker and has never run in
+  production. It is not certified or audited.
+
+What the gate does: it decides ALLOW, CHALLENGE, or BLOCK from proof
+signals, following the shared spec, with hard blocks on device
+mismatch, nonce replay, and a bad signature.
+
+What the gate does not do: it does not detect a real attack by itself.
+It reads signals that a real deployment must produce, such as passkey
+proof and device attestation. It cannot stop a human who gives away a
+passkey, or an insider who abuses legitimate access.
