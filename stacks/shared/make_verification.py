@@ -116,7 +116,7 @@ def run_command(name, cwd, command, env_extra=None, expect_split=True):
     """
     env = tool_env(env_extra)
     try:
-        proc = subprocess.run(command, cwd=cwd, env=env, capture_output=True,
+        proc = subprocess.run(command, check=False, cwd=cwd, env=env, capture_output=True,
                               text=True, timeout=600)
     except FileNotFoundError:
         return False, None, None, "toolchain not installed, could not run here"
@@ -144,7 +144,7 @@ def main():
     parser.add_argument("--out", default=os.path.join(HERE, "VERIFICATION.md"))
     args = parser.parse_args()
 
-    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    stamp = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")
 
     ref_ok, total, expected_split, ref_detail = run_reference(args.vectors)
 
@@ -178,7 +178,7 @@ def main():
 
     # TypeScript typecheck, recorded separately: it proves the code compiles,
     # it does not decide vectors.
-    ts_ok, _, _, ts_note = run_command("TypeScript typecheck",
+    ts_ok, _, _, _ts_note = run_command("TypeScript typecheck",
                                        os.path.join(ROOT, "stacks", "typescript"),
                                        ["npm", "run", "typecheck"], None,
                                        expect_split=False)
@@ -191,7 +191,7 @@ def main():
     webauthn_note = ""
     webauthn_python = WEBAUTHN_VENV if os.path.isfile(WEBAUTHN_VENV) else sys.executable
     probe = subprocess.run([webauthn_python, "-c", "import webauthn"],
-                           capture_output=True, text=True)
+                           check=False, capture_output=True, text=True)
     if probe.returncode == 0:
         webauthn_ok, _, _, webauthn_note = run_command(
             "Python WebAuthn", os.path.join(HERE),
@@ -216,7 +216,7 @@ def main():
     lines.append("")
     lines.append(f"- Verified on: {stamp}")
     lines.append(f"- Main head: {args.commit}")
-    lines.append(f"- Vector file: stacks/shared/test_vectors.json")
+    lines.append("- Vector file: stacks/shared/test_vectors.json")
     lines.append(f"- Total cases: {total}")
     lines.append(f"- Expected split: {expected_split[0]} ALLOW, {expected_split[1]} CHALLENGE, {expected_split[2]} BLOCK")
     lines.append(f"- Overall: {'ALL STACKS PASS' if all_ok else 'NOT ALL STACKS PASS, see the table'}")
