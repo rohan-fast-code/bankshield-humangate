@@ -9,8 +9,8 @@ to the vectors or the gate code:
 python3 stacks/shared/make_verification.py --commit <main head sha>
 ```
 
-- Verified on: 2026-11-29 07:14 UTC
-- Main head: 6cd22dfb764ba9f9675d61c2db8dd75ae295b131
+- Verified on: 2026-11-30 08:16 UTC
+- Main head: 906876c13aeaffc89148c369ee96a96dc895adf9
 - Vector file: stacks/shared/test_vectors.json
 - Total cases: 6800
 - Expected split: 900 ALLOW, 1787 CHALLENGE, 4113 BLOCK
