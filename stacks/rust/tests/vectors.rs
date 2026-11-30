@@ -56,7 +56,8 @@ fn shared_vectors() {
         let expected = expected_to_decision(&case.e);
         let got = decide(&case.s);
         assert_eq!(
-            got, expected,
+            got,
+            expected,
             "case i={} expected {} ({}) got {} score={} signals={:?}",
             case.i,
             case.e,
