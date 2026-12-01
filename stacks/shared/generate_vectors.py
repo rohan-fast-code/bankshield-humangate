@@ -13,7 +13,8 @@ byte identical. Cases 5001..5600 are the v2 threat-model vectors, appended
 by continuing the same RNG stream. Cases 5601..6200 are the v3 vectors,
 six new families appended by continuing the same RNG stream. Cases
 6201..6800 are the v4 vectors, six new families appended by continuing
-the same RNG stream.
+the same RNG stream. Cases 6801..7400 are the v5 vectors, six new
+families appended by continuing the same RNG stream.
 
 Demo only: all signals are synthetic, no real bank data.
 
@@ -416,6 +417,74 @@ def t_mule_withdrawal_burst(rng):
     # mc blocks on a sensitive route
 
 
+# ---- v5 templates for cases 6801..7400. Each returns a single fixed
+# expected decision that follows from docs/GATE_SPEC.md v2 in every branch.
+# No new signal and no new rule is needed: the six families below are new
+# scenario combinations of the existing v1 and v2 signals. The six new
+# signals are written explicitly on every new case, as in the v2, v3 and
+# v4 templates.
+
+def t_cookie_theft_datacenter(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, hl=1, dc=1, dp=0,
+                dt=0, mb=1), "B"  # score 115: 40 hl + 10 dc + 30 dp +
+    # 20 dt + 15 mb, a stolen session cookie replayed from a datacenter
+    # IP in a headless session with a malicious browser extension
+
+
+def t_stolen_api_key_burst(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, hl=1,
+                rpm=rng.randint(160, 400), cov=rng.randint(78, 98),
+                tv=round(rng.uniform(0.02, 0.15), 2)), "B"  # score 135:
+    # 40 hl + 20 rpm over 60 + 20 rpm over 150 + 30 cov + 25 tv, a
+    # stolen API key abused at burst rate with systematic probing
+
+
+def t_fake_banking_app_overlay(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, np=1, ov=1, dp=0,
+                dt=0, amt=rng.randint(50000, 500000)), "B"  # score 85:
+    # 15 np + 20 ov + 30 dp + 20 dt, a fake banking app overlay
+    # harvesting credentials for a payment to a new payee
+
+
+def t_recovery_flow_abuse(rng):
+    s = base("sec")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, np=1, dt=0, mb=1,
+                amt=rng.randint(50000, 500000)), "C"  # score 50:
+    # 15 np + 20 dt + 15 mb, an account recovery flow abused from a
+    # malicious browser session with no device token, to a new payee
+
+
+def t_agent_export_exfiltration(rng):
+    s = base("exp")
+    return vary(s, ac=0, dd=0, ag=1, pi=0, mc=0, rd=0), "B"  # score 35,
+    # ag blocks on a sensitive route: an agent beyond its authorized
+    # scope exporting data
+
+
+def t_insider_record_tamper(rng):
+    s = base(rng.choice(["trf", "pay"]))
+    return vary(s, ac=1, dd=0, ag=0, pi=0, mc=0, rd=1,
+                amt=rng.randint(200000, 1500000)), "B"  # score 65,
+    # rd blocks on a sensitive route: an insider changing an approval
+    # relationship and deleting the record to hide it
+
+
+# Sixth phase: cases 6801..7400, continuing the same rng stream.
+# (group, template, count, expected kind): WA cookie_theft_datacenter
+# 100, API stolen_api_key_burst 100, MOB fake_banking_app_overlay 100,
+# AUTH recovery_flow_abuse 100, AI agent_export_exfiltration 100, INFRA
+# insider_record_tamper 100.
+V5_PHASE = [("WA", t_cookie_theft_datacenter, 100),
+            ("API", t_stolen_api_key_burst, 100),
+            ("MOB", t_fake_banking_app_overlay, 100),
+            ("AUTH", t_recovery_flow_abuse, 100),
+            ("AI", t_agent_export_exfiltration, 100),
+            ("INFRA", t_insider_record_tamper, 100)]
+
+
 # Fifth phase: cases 6201..6800, continuing the same rng stream.
 # (group, template, count, expected kind): MOB qr_payment_spoof 100,
 # FRAUD loan_disbursal_mule 100, AI agent_approval_bypass 100, AUTH
@@ -650,9 +719,20 @@ def build_cases():
                           "e": expected})
             next_id += 1
     # Fifth phase: ids 6201..6800, continuing the same rng stream.
-    # All earlier phases are untouched above, so ids 1..6200 are byte
-    # identical after regeneration.
+    # First-, second-, third- and fourth-phase pools, counts, order and
+    # rng use are untouched above, so ids 1..5600 are byte identical
+    # after regeneration.
     for group, template, count in V4_PHASE:
+        for _ in range(count):
+            signals, expected = template(rng)
+            cases.append({"i": next_id, "g": group, "k": "a",
+                          "t": template.__name__[2:], "s": signals,
+                          "e": expected})
+            next_id += 1
+    # Sixth phase: ids 6801..7400, continuing the same rng stream.
+    # All earlier phases are untouched above, so ids 1..6800 are byte
+    # identical after regeneration.
+    for group, template, count in V5_PHASE:
         for _ in range(count):
             signals, expected = template(rng)
             cases.append({"i": next_id, "g": group, "k": "a",

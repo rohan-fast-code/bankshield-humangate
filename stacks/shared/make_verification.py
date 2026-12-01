@@ -269,7 +269,7 @@ def main():
     lines.append("A visitor should be able to tell the difference, so here it is plainly:")
     lines.append("")
     lines.append("Real, actually executed by code:")
-    lines.append("- Every one of the 6,800 cases is run through real gate code in all")
+    lines.append(f"- Every one of the {total:,} cases is run through real gate code in all")
     lines.append("  five stacks, and the code really produces the decision. The split")
     lines.append("  above is measured, not written by hand.")
     lines.append("- The generator cross checks every case against the reference gate")
