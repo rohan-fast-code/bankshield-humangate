@@ -34,11 +34,11 @@ Pick the path that fits you best:
 - **Hard review:** read the gate code and the spec, try to break the logic, and file what you find with a test that proves it.
 - **Documentation:** improve the docs, fix a typo, or add a diagram in text form. Clear docs help new contributors more than most code changes.
 - **Benchmarks:** measure the gate, make it faster or lighter, and show the before and after numbers in your pull request.
-- **Examples and adapters:** add a middleware example or an adapter for a new framework, following the FastAPI and Spring examples. See the open issues for the FastAPI middleware example and the command line tool.
+- **Examples and adapters:** add a middleware example or an adapter for a new framework, following the FastAPI and Spring examples. See the open issue for the command line tool.
 
 ## 🌱 Good first issues
 
-Small first tasks are listed in the repository issues labelled `good first issue`, each with the files involved and how it is verified. Right now those are the C# port, the Kotlin port, the command line tool, the cross stack differential fuzz test, and the FastAPI middleware example.
+Small first tasks are listed in the repository issues labelled `good first issue`, each with the files involved and how it is verified. Right now those are the C# port, the Kotlin port, the command line tool, and the cross stack differential fuzz test.
 
 Four more first tasks, any time:
 
