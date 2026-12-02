@@ -129,7 +129,7 @@ That demo form is not the limit of the project. This is also a production orient
 
 How to use it in a real service:
 
-1. Deploy the gate as a reverse proxy or middleware in front of finance routes. In Python, import the gate modules in this repo. In Go, Rust, Java, and TypeScript, use the stacks in this repo. In Java Spring Boot, see humangate/adapters/SpringGateFilter.java for the filter pattern.
+1. Deploy the gate as a reverse proxy or middleware in front of finance routes. In Python, import the gate modules in this repo. In Go, Rust, Java, and TypeScript, use the stacks in this repo. In Python FastAPI, see humangate/adapters/fastapi_middleware.py and the runnable example in examples/fastapi_example.py. In Java Spring Boot, see humangate/adapters/SpringGateFilter.java for the filter pattern.
 2. Add a bank policy file for sensitive routes, passkey requirement, attestation requirement, rate limits, and first payee delay.
 3. Add client proof: WebAuthn passkeys on the web, Keystore or Secure Enclave keys on mobile, ephemeral session keys after attestation, and request signing with timestamp and nonce.
 4. Connect state in production: Redis for nonce, rate, and traffic window state, a queue for audit and alerts, and a risk service for device and transaction scoring.
