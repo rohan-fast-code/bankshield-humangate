@@ -14,7 +14,8 @@ by continuing the same RNG stream. Cases 5601..6200 are the v3 vectors,
 six new families appended by continuing the same RNG stream. Cases
 6201..6800 are the v4 vectors, six new families appended by continuing
 the same RNG stream. Cases 6801..7400 are the v5 vectors, six new
-families appended by continuing the same RNG stream.
+families appended by continuing the same RNG stream. Cases 7401..8000 are
+the v6 vectors, six new families appended by continuing the same RNG stream.
 
 Demo only: all signals are synthetic, no real bank data.
 
@@ -472,6 +473,74 @@ def t_insider_record_tamper(rng):
     # relationship and deleting the record to hide it
 
 
+# ---- v6 templates for cases 7401..8000. Each returns a single fixed
+# expected decision that follows from docs/GATE_SPEC.md v2 in every branch.
+# No new signal and no new rule is needed: the six families below are new
+# scenario combinations of the existing v1 and v2 signals. The six new
+# signals are written explicitly on every new case, as in the v2, v3, v4
+# and v5 templates.
+
+def t_session_fixation_takeover(rng):
+    s = base("sec")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, dm=1, sk=0), "B"
+    # rule 1 blocks: an attacker fixes a session id, the victim signs
+    # in on it, and the attacker then uses the session from a different
+    # device with an invalid session key signature
+
+
+def t_api_key_replay_burst(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, nr=1, hl=1,
+                rpm=rng.randint(160, 400)), "B"  # rule 2 blocks:
+    # a stolen API key replaying nonces at burst rate in a headless
+    # session
+
+
+def t_mobile_malware_auto_transfer(rng):
+    s = base("trf")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, mb=1, hl=1,
+                dp=0, dt=0, amt=rng.randint(50000, 500000)), "B"
+    # score 105: 15 mb + 40 hl + 30 dp + 20 dt, mobile malware silently
+    # moving money in a headless session with no device proof or token
+
+
+def t_sim_swap_payment(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, dm=1, np=1,
+                amt=rng.randint(200000, 1500000)), "B"  # rule 1 blocks:
+    # a SIM swap moves the victim's number to the attacker's device,
+    # and a high value payment to a new payee follows
+
+
+def t_agent_invoice_mule_payment(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=1, mc=1, rd=0,
+                amt=rng.randint(200000, 1500000)), "B"  # score 85,
+    # mc blocks on a sensitive route: an agent acting on embedded
+    # invoice instructions pays into a mule chain
+
+
+def t_insider_export_diversion(rng):
+    s = base("exp")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=1, rd=1,
+                amt=rng.randint(200000, 1500000)), "B"  # score 80,
+    # mc blocks on a sensitive route: an insider exports records and
+    # diverts the disbursement through a mule chain, deleting the trail
+
+
+# Seventh phase: cases 7401..8000, continuing the same rng stream.
+# (group, template, count, expected kind): WA session_fixation_takeover
+# 100, API api_key_replay_burst 100, MOB mobile_malware_auto_transfer
+# 100, AUTH sim_swap_payment 100, AI agent_invoice_mule_payment 100,
+# INFRA insider_export_diversion 100.
+V6_PHASE = [("WA", t_session_fixation_takeover, 100),
+            ("API", t_api_key_replay_burst, 100),
+            ("MOB", t_mobile_malware_auto_transfer, 100),
+            ("AUTH", t_sim_swap_payment, 100),
+            ("AI", t_agent_invoice_mule_payment, 100),
+            ("INFRA", t_insider_export_diversion, 100)]
+
+
 # Sixth phase: cases 6801..7400, continuing the same rng stream.
 # (group, template, count, expected kind): WA cookie_theft_datacenter
 # 100, API stolen_api_key_burst 100, MOB fake_banking_app_overlay 100,
@@ -733,6 +802,16 @@ def build_cases():
     # All earlier phases are untouched above, so ids 1..6800 are byte
     # identical after regeneration.
     for group, template, count in V5_PHASE:
+        for _ in range(count):
+            signals, expected = template(rng)
+            cases.append({"i": next_id, "g": group, "k": "a",
+                          "t": template.__name__[2:], "s": signals,
+                          "e": expected})
+            next_id += 1
+    # Seventh phase: ids 7401..8000, continuing the same rng stream.
+    # All earlier phases are untouched above, so ids 1..7400 are byte
+    # identical after regeneration.
+    for group, template, count in V6_PHASE:
         for _ in range(count):
             signals, expected = template(rng)
             cases.append({"i": next_id, "g": group, "k": "a",
