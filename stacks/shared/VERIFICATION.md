@@ -9,22 +9,22 @@ to the vectors or the gate code:
 python3 stacks/shared/make_verification.py --commit <main head sha>
 ```
 
-- Verified on: 2026-12-02 07:37 UTC
-- Main head: e4d9dde7f4481c638b1915734127c04f8e33ee47
+- Verified on: 2026-12-03 04:35 UTC
+- Main head: 388c2100712ea002632877430b7e5c45b9013261
 - Vector file: stacks/shared/test_vectors.json
-- Total cases: 7400
-- Expected split: 900 ALLOW, 1887 CHALLENGE, 4613 BLOCK
+- Total cases: 8000
+- Expected split: 900 ALLOW, 1887 CHALLENGE, 5213 BLOCK
 - Overall: ALL STACKS PASS
 
 ## Results
 
 | Stack | Command | Result | Split found |
 | --- | --- | --- | --- |
-| Python reference | `python3 stacks/shared/gate_reference.py stacks/shared/test_vectors.json` | PASS | 900 ALLOW, 1887 CHALLENGE, 4613 BLOCK |
-| Go | `cd stacks/go && GOTOOLCHAIN=local GOPROXY=off go test -count=1 -v ./...` | PASS | 900 ALLOW, 1887 CHALLENGE, 4613 BLOCK |
-| Rust | `cd stacks/rust && cargo test -- --nocapture` | PASS | 900 ALLOW, 1887 CHALLENGE, 4613 BLOCK |
-| Java | `cd stacks/java && mvn -B test` | PASS | 900 ALLOW, 1887 CHALLENGE, 4613 BLOCK |
-| TypeScript | `cd stacks/typescript && npm test` | PASS | 900 ALLOW, 1887 CHALLENGE, 4613 BLOCK |
+| Python reference | `python3 stacks/shared/gate_reference.py stacks/shared/test_vectors.json` | PASS | 900 ALLOW, 1887 CHALLENGE, 5213 BLOCK |
+| Go | `cd stacks/go && GOTOOLCHAIN=local GOPROXY=off go test -count=1 -v ./...` | PASS | 900 ALLOW, 1887 CHALLENGE, 5213 BLOCK |
+| Rust | `cd stacks/rust && cargo test -- --nocapture` | PASS | 900 ALLOW, 1887 CHALLENGE, 5213 BLOCK |
+| Java | `cd stacks/java && mvn -B test` | PASS | 900 ALLOW, 1887 CHALLENGE, 5213 BLOCK |
+| TypeScript | `cd stacks/typescript && npm test` | PASS | 900 ALLOW, 1887 CHALLENGE, 5213 BLOCK |
 
 - TypeScript typecheck: PASS
 - Python WebAuthn suite: PASS
@@ -60,7 +60,7 @@ testing, code review, and production monitoring.
 A visitor should be able to tell the difference, so here it is plainly:
 
 Real, actually executed by code:
-- Every one of the 7,400 cases is run through real gate code in all
+- Every one of the 8,000 cases is run through real gate code in all
   five stacks, and the code really produces the decision. The split
   above is measured, not written by hand.
 - The generator cross checks every case against the reference gate
