@@ -16,6 +16,8 @@ six new families appended by continuing the same RNG stream. Cases
 the same RNG stream. Cases 6801..7400 are the v5 vectors, six new
 families appended by continuing the same RNG stream. Cases 7401..8000 are
 the v6 vectors, six new families appended by continuing the same RNG stream.
+Cases 8001..8600 are the v7 vectors, six new families appended by
+continuing the same RNG stream.
 
 Demo only: all signals are synthetic, no real bank data.
 
@@ -528,6 +530,82 @@ def t_insider_export_diversion(rng):
     # diverts the disbursement through a mule chain, deleting the trail
 
 
+# ---- v7 templates for cases 8001..8600. Each returns a single fixed
+# expected decision that follows from docs/GATE_SPEC.md v2 in every branch.
+# No new signal and no new rule is needed: the six families below are new
+# scenario combinations of the existing v1 and v2 signals. The six new
+# signals are written explicitly on every new case, as in the v2, v3, v4,
+# v5 and v6 templates.
+
+def t_browser_extension_payment_tamper(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, ov=1, mb=1, np=1,
+                dp=0, amt=rng.randint(50000, 500000)), "B"  # score 80:
+    # 20 ov + 15 mb + 15 np + 30 dp, exactly at the block threshold: a
+    # malicious browser extension tampering with the payment form and
+    # changing the payee, with no device proof
+
+
+def t_bola_payment_access(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, np=1, dp=0, dt=0,
+                cov=rng.randint(78, 98), rpm=rng.randint(90, 140),
+                tv=round(rng.uniform(0.02, 0.15), 2)), "B"  # score 140:
+    # 15 np + 30 dp + 20 dt + 30 cov + 20 rpm + 25 tv, broken object
+    # level authorization: an API payment against another user's
+    # account, probed systematically, with no device proof or token
+
+
+def t_overlay_otp_harvest(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, np=1, ov=1, dp=0,
+                dt=0, hl=1, amt=rng.randint(50000, 500000)), "B"
+    # score 125: 15 np + 20 ov + 30 dp + 20 dt + 40 hl, an overlay
+    # harvesting the one time passcode for a payment to a new payee in
+    # a headless session with no device proof or token
+
+
+def t_push_fatigue_payment(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, dm=1, dt=0, np=1,
+                amt=rng.randint(200000, 1500000)), "B"  # rule 1 blocks:
+    # MFA push fatigue: the attacker spams push approvals until the
+    # victim approves one, then pays from a different device with no
+    # device token, to a new payee
+
+
+def t_agent_bulk_payment_abuse(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=1, pi=0, mc=0, rd=0, hl=1,
+                rpm=rng.randint(160, 400)), "B"  # score 115,
+    # ag blocks on a sensitive route: an agent beyond its authorized
+    # scope initiating bulk payments at a high rate in a headless
+    # session
+
+
+def t_compromised_sdk_exfiltration(rng):
+    s = base(rng.choice(["trf", "pay"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, mb=1, hl=1,
+                dp=0, dt=0, dc=1,
+                amt=rng.randint(200000, 1500000)), "B"  # score 115:
+    # 15 mb + 40 hl + 30 dp + 20 dt + 10 dc, a compromised third party
+    # SDK inside the banking app exfiltrating session data and moving
+    # money from a datacenter IP in a headless session
+
+
+# Eighth phase: cases 8001..8600, continuing the same rng stream.
+# (group, template, count, expected kind): WA
+# browser_extension_payment_tamper 100, API bola_payment_access 100, MOB
+# overlay_otp_harvest 100, AUTH push_fatigue_payment 100, AI
+# agent_bulk_payment_abuse 100, INFRA compromised_sdk_exfiltration 100.
+V7_PHASE = [("WA", t_browser_extension_payment_tamper, 100),
+            ("API", t_bola_payment_access, 100),
+            ("MOB", t_overlay_otp_harvest, 100),
+            ("AUTH", t_push_fatigue_payment, 100),
+            ("AI", t_agent_bulk_payment_abuse, 100),
+            ("INFRA", t_compromised_sdk_exfiltration, 100)]
+
+
 # Seventh phase: cases 7401..8000, continuing the same rng stream.
 # (group, template, count, expected kind): WA session_fixation_takeover
 # 100, API api_key_replay_burst 100, MOB mobile_malware_auto_transfer
@@ -812,6 +890,16 @@ def build_cases():
     # All earlier phases are untouched above, so ids 1..7400 are byte
     # identical after regeneration.
     for group, template, count in V6_PHASE:
+        for _ in range(count):
+            signals, expected = template(rng)
+            cases.append({"i": next_id, "g": group, "k": "a",
+                          "t": template.__name__[2:], "s": signals,
+                          "e": expected})
+            next_id += 1
+    # Eighth phase: ids 8001..8600, continuing the same rng stream.
+    # All earlier phases are untouched above, so ids 1..8000 are byte
+    # identical after regeneration.
+    for group, template, count in V7_PHASE:
         for _ in range(count):
             signals, expected = template(rng)
             cases.append({"i": next_id, "g": group, "k": "a",

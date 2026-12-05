@@ -91,21 +91,21 @@ missing passkey payment -> CHALLENGE (score 0)
 
 ## Verified counts
 
-Final run, 3 December 2026 (OpenJDK 21.0.13, Maven 3.9.11, JUnit 6.1.3,
+Final run, 5 December 2026 (OpenJDK 21.0.13, Maven 3.9.11, JUnit 6.1.3,
 Surefire 3.6.1, compiler plugin 3.16.0), spec v2:
 
 ```
-verified 8000 cases: ALLOW=900 CHALLENGE=1887 BLOCK=5213
+verified 8600 cases: ALLOW=900 CHALLENGE=1887 BLOCK=5813
 attack_allow_on_sensitive=0
 legit_false_positives=0
 [INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
 ```
 
-All 8000 shared vectors pass, with zero attack cases allowed on a sensitive
+All 8600 shared vectors pass, with zero attack cases allowed on a sensitive
 route and zero legitimate cases that do not ALLOW. (The vector file was
-expanded from 7400 to 8000 cases by the daily upgrade run on 3 December
-2026; the counts above are from the final run against the 8000-case
+expanded from 8000 to 8600 cases by the daily upgrade run on 5 December
+2026; the counts above are from the final run against the 8600-case
 file.)
 
 ## Honest limits
