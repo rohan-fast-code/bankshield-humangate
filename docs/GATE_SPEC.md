@@ -9,6 +9,15 @@ signal sets and weights of the two existing Python gates in this repository
 Demo only: every signal in the vectors is synthetic. No real bank data is
 used anywhere in this specification or its tests.
 
+## The MCP layer
+
+This spec is the gate. The MCP server in `mcp-server/` is the agent
+that uses it: it exposes banking tools over MCP, and every tool call
+runs this spec's decision first. The spec does not change for the MCP
+layer, and no MCP tool may move money without the decision this spec
+defines. See `mcp-server/README.md` for the tools, the demo ledger,
+and the audit log.
+
 ## Scope note: the Wells Fargo incident of 16 November 2026 was not a hack
 
 The Wells Fargo outage of 16 November 2026 was a software bug, not a

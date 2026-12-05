@@ -9,7 +9,7 @@ If you are new here, start with the [README](README.md): run the gate in two min
 1. **Fork the repo, create a branch from main, and make a small, focused change.** One attack type, one adapter, or one bug fix per pull request is best.
 2. **Add or update tests for every behaviour change.** Run all tests in the README before you open a pull request. A new attack type without a test will not be merged.
 3. **Open a pull request with a clear title, a description of what changed and why, and test results.** Tell us the commands you ran and what they printed.
-4. **A maintainer will review.** Changes to gate decision logic need two reviews. Changes that touch any finance related path, if such a path ever appears, need a human finance owner review.
+4. **A maintainer will review.** Changes to gate decision logic need two reviews. Changes that touch any finance related path, including the MCP tools and the demo ledger, need a human finance owner review.
 
 ## 🛠️ Setup and test commands, one per stack
 
@@ -18,27 +18,31 @@ Python 3 is the only tool you need for the core gate and its tests, with no extr
 | Stack | Setup | Test command |
 | --- | --- | --- |
 | Python | Python 3 only | `python3 humangate_blocker/tests/test_120_attacks.py` and `python3 stacks/shared/gate_reference.py stacks/shared/test_vectors.json` |
+| MCP server | Python 3.12 with the mcp venv | `python3 -m venv .venv && .venv/bin/pip install -r mcp-server/requirements.txt`, then `python3 mcp-server/tests/test_mcp_server.py` and `.venv/bin/python mcp-server/tests/test_mcp_client.py` |
 | Go | Go 1.27 or later | `cd stacks/go && go test ./...` |
 | Rust | Rust stable with cargo | `cd stacks/rust && cargo test` |
 | Java | Java 21 with Maven | `cd stacks/java && mvn test` |
 | TypeScript | Node with npm | `cd stacks/typescript && npm test` |
 
-Every stack must pass all 6,200 shared test cases with identical decisions: 900 ALLOW, 1,687 CHALLENGE, 3,613 BLOCK. If your change moves even one decision, stop and check the spec first. Vectors must still pass identically in all five stacks, and no decision may change without a spec change.
+Every stack must pass all 8,600 shared test cases with identical decisions: 900 ALLOW, 1,887 CHALLENGE, 5,813 BLOCK. If your change moves even one decision, stop and check the spec first. Vectors must still pass identically in all five stacks, and no decision may change without a spec change.
 
 ## 🗺️ Contribution paths
 
 Pick the path that fits you best:
 
+- **MCP tools:** add a new banking tool to the MCP server, following the pay tool in mcp-server/handlers.py: a sensitive route through HumanGate.decide, step up on CHALLENGE, refuse on BLOCK, and one audit log line per call. See the open issue for the freeze account MCP tool.
+- **Demo ledger and audit log:** improve the MCP demo ledger or the audit log, for example a second ledger backend that keeps balances across restarts, still demo only. See the open issue for the file backed demo ledger.
+- **MCP client examples:** add an example client that connects to the server and calls its tools, for example a command line client or a Node script. See the open issue for the MCP client examples.
 - **New attack cases:** add a new attack type with a test signal and the expected decision. New cases must come from the committed generator with the fixed seed, never hand edited JSON. Propose a new family by opening an issue first, with the generator template and the expected decision for each case.
 - **Language ports:** add a new stack that implements the shared spec, or polish an existing one. See the open issue for the C# port.
 - **Hard review:** read the gate code and the spec, try to break the logic, and file what you find with a test that proves it.
 - **Documentation:** improve the docs, fix a typo, or add a diagram in text form. Clear docs help new contributors more than most code changes.
 - **Benchmarks:** measure the gate, make it faster or lighter, and show the before and after numbers in your pull request.
-- **Examples and adapters:** add a middleware example or an adapter for a new framework, following the FastAPI and Spring examples. See the open issue for the command line tool.
+- **Examples and adapters:** add a middleware example or an adapter for a new framework, following the FastAPI and Spring examples. See the open issue for the MCP client examples.
 
 ## 🌱 Good first issues
 
-Small first tasks are listed in the repository issues labelled `good first issue`, each with the files involved and how it is verified. Right now those are the C# port, the Kotlin port, the command line tool, and the cross stack differential fuzz test.
+Small first tasks are listed in the repository issues labelled `good first issue`, each with the files involved and how it is verified. Right now those are the C# port, the cross stack differential fuzz test, the freeze account MCP tool, the file backed demo ledger, and the MCP client examples.
 
 Four more first tasks, any time:
 

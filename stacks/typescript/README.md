@@ -7,6 +7,8 @@ This stack evaluates synthetic signals and returns one of three decisions:
 ALLOW, CHALLENGE, or BLOCK. Sensitive routes are `pay`, `trf`, `ben`, `exp`,
 and `sec`. Non sensitive routes are `view`, `login`, and `prof`.
 
+The MCP server in `../../mcp-server/` exposes these decisions as banking tools; see `../../mcp-server/README.md`.
+
 It mirrors the Python reference (`stacks/shared/gate_reference.py`), the
 Go implementation (`stacks/go/gate/gate.go`), and the Rust implementation
 (`stacks/rust/src/lib.rs`). All four must agree on every shared test

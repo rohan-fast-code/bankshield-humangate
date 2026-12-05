@@ -7,6 +7,8 @@ Java implementation of the shared BankShield HumanGate gate specification v2
 the same decision order, verified against the same shared test vectors in
 `../shared/test_vectors.json`.
 
+The MCP server in `../../mcp-server/` exposes these decisions as banking tools; see `../../mcp-server/README.md`.
+
 This stack evaluates synthetic signals and returns one of three decisions:
 ALLOW, CHALLENGE, or BLOCK. Sensitive routes are `pay`, `trf`, `ben`, `exp`,
 and `sec`. Non-sensitive routes include `view`, `login`, and `prof`.

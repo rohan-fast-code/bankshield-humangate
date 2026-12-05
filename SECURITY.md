@@ -18,6 +18,16 @@ This design is built for real financial services, when it is implemented properl
 
 Until those pieces are in place and reviewed, treat a deployment as a demo, not as a production banking control. Copying this repo alone does not make a service certified or compliant.
 
+## 🤖 The MCP server in production
+
+The MCP server in mcp-server/ is a demo too, and its demo parts must never be mistaken for production parts:
+
+- The demo ledger holds invented balances for demo accounts only, in memory, with no persistence and no real money. A real bank must replace it with its own ledger.
+- The demo signal builder reads proof from a dict the client writes itself. A real bank must replace it with verified proof: passkey proof from WebAuthn verification, attestation from the platform token, token validity from the auth service, and the request signature from the session key service.
+- The HTTP transport binds to 127.0.0.1 by default and has no authentication. Never expose it on a public network without authentication, TLS, rate limiting, and an audit pipeline behind it.
+
+Before any production use of the MCP server, a bank must do all of the production work above, plus: its own ledger, its own auth and authorization on every transport, its own compliance review, and its own audit pipeline that keeps the audit log tamper evident and monitored.
+
 ## 🚨 Reporting a vulnerability
 
 If you find a security issue in this repo, do not open a public issue with exploit details, and do not test it against a real bank.
@@ -32,7 +42,7 @@ We will acknowledge your report, investigate, and fix it in a pull request. We w
 
 ## 🎯 Scope
 
-**In scope:** code in this repo, gate decision logic, test suite, and docs that could mislead a bank into an unsafe deployment.
+**In scope:** code in this repo, gate decision logic, the MCP server tools, the demo ledger and the audit log, the test suite, and docs that could mislead a bank into an unsafe deployment.
 
 **Out of scope:** real banks, real apps, real websites, and production systems you do not own. Do not test those without written permission.
 

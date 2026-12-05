@@ -19,21 +19,23 @@
   <a href="https://www.producthunt.com/products/bankshield-humangate?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-bankshield-humangate" target="_blank" rel="noopener noreferrer"><img alt="BankShield HumanGate - Stop AI agents from moving money without human proof | Product Hunt" width="250" height="54" src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1307761&amp;theme=dark&amp;t=1794061505970"></a>
 </p>
 
-<p align="center"><strong>One gate. Five languages. 8,000 test cases. Zero attacks allowed on a sensitive route.</strong></p>
+<p align="center"><strong>One MCP banking agent. Five languages. 8,600 test cases. Zero attacks allowed on a sensitive route.</strong></p>
 
 ## 🛡️ What is BankShield HumanGate?
 
-BankShield HumanGate is an open source, framework agnostic gate that stops AI agents and automated attacks from reaching finance code, account data, and money movement in banking apps and websites.
+BankShield HumanGate is an open source MCP banking agent. It exposes banking actions as MCP tools, and the HumanGate proof gate sits inside every tool call, so an AI assistant can ask to pay, and the money only moves after a human proves it with a passkey.
 
-It does not try to guess whether a visitor is human by looking at a CAPTCHA or a browser string. Modern agents fake those easily. It lets traffic in only when it carries proof that a real human, on a real registered device, with a hardware backed key, intended that exact action.
+It does not try to guess whether a visitor is human by looking at a CAPTCHA or a browser string. Modern agents fake those easily. It lets an action through only when it carries proof that a real human, on a real registered device, with a hardware backed key, intended that exact action.
 
 An agent with copied screens, copied code, a password, or a stolen token cannot produce that proof. So it is stopped at the gate, before it reaches finance code, before it reaches account data, and before it can move money.
 
+The gate is the core, and the MCP server is how a bank actually uses it. The shared gate specification (docs/GATE_SPEC.md) is implemented in Python, Go, Rust, Java, and TypeScript, and the MCP server (mcp-server/) runs the Python gate in front of a demo ledger, over MCP, on stdio or HTTP.
+
 ## 🆕 New here? Start here
 
-1. **Run it in two minutes.** Clone the repo and run the two Python commands in [Try it in two minutes](#try-it-in-two-minutes). You will see the gate block 120 attacks and verify all 8,000 shared cases yourself.
-2. **Read the idea in five minutes.** The shared spec is [docs/GATE_SPEC.md](docs/GATE_SPEC.md): one page that explains what the gate checks and why.
-3. **Say hello or pick something to build.** Introduce yourself in [Discussions](https://github.com/rohan-fast-code/bankshield-humangate/discussions), or take one of the four issues labelled `good first issue` and comment on it before you start.
+1. **Run it in two minutes.** Clone the repo and run the two Python commands in [Try it in two minutes](#try-it-in-two-minutes). You will see the gate block 120 attacks and verify all 8,600 shared cases yourself. Then run the MCP server with `~/workspace/bankshield-mcp-venv/bin/python mcp-server/tests/test_mcp_client.py` to watch a real MCP client drive every banking tool through ALLOW, CHALLENGE, and BLOCK.
+2. **Read the idea in five minutes.** The shared spec is [docs/GATE_SPEC.md](docs/GATE_SPEC.md): one page that explains what the gate checks and why. The MCP server is documented in [mcp-server/README.md](mcp-server/README.md).
+3. **Say hello or pick something to build.** Introduce yourself in [Discussions](https://github.com/rohan-fast-code/bankshield-humangate/discussions), or take one of the five issues labelled `good first issue` and comment on it before you start.
 
 Think you can break the gate? Try. If something gets through, tell us in Discussions. That is the fastest way to make the project better.
 
@@ -43,8 +45,9 @@ Bank accounts are now attacked by software, not only by people. Automated agents
 
 Passwords, CAPTCHAs, and browser checks were built for human attackers and simple bots. They do not prove that a human intended a specific payment to a specific payee. That proof is the missing layer, and it is the layer this project builds, openly, so any bank, fintech, or security team can study it, test it, and adapt it.
 
-## 🧱 What the gate does
+## 🧱 What it is made of
 
+- **MCP server (mcp-server/):** the banking agent. It exposes five MCP tools, check_balance, pay, transfer, add_beneficiary, and export_statement, over stdio or HTTP, with the HumanGate proof check inside every tool call. Full proof executes on a demo ledger, missing proof returns step up required, attack signals are blocked, and every call is written to an append only audit log. Demo ledger only, never production.
 - **BankGuard:** keeps finance code out of the agent workspace entirely. Agents see a public interface only, direct writes are denied, reverse engineering tools are blocked inside the workspace, and every attempt is logged.
 - **HumanGate:** decides who may act on a route, using three proofs together: human proof with a passkey, device proof with attestation and device binding, and request proof with a signed, timestamped, one time nonce request.
 - **AgentGuard:** an MCP policy gateway for agent tools. Finance related reads return the public interface only, writes are denied by default and need human owner approval, secrets are never shown raw, and every call is audit logged.
@@ -88,13 +91,13 @@ A green report proves the gate code in all five stacks agrees with the expected 
 
 A visitor should be able to tell the difference, so here it is plainly.
 
-**Real, actually executed by code:** every one of the 8,000 cases is run through real gate code in all five stacks, and the code really produces the decision. The split is measured, not written by hand. The generator cross checks every case against the reference gate and refuses to write a file with a mismatch. The Python WebAuthn tests use the real webauthn library and real cryptographic verification, with a simulated authenticator.
+**Real, actually executed by code:** every one of the 8,600 cases is run through real gate code in all five stacks, and the code really produces the decision. The split is measured, not written by hand. The generator cross checks every case against the reference gate and refuses to write a file with a mismatch. The Python WebAuthn tests use the real webauthn library and real cryptographic verification, with a simulated authenticator. The MCP server really runs: a real MCP client drives its five tools over stdio, the demo ledger really moves balances, and the audit log really records every call.
 
-**Not real, synthetic:** every signal in every case is invented. No case is a recorded real attack, a real transaction, or real bank data. The family names describe real fraud patterns, but each case only models that pattern with marker signals. No real phone, security key, bank, or money was involved. The gate has never faced a real attacker and has never run in production. It is not certified or audited.
+**Not real, synthetic:** every signal in every case is invented. No case is a recorded real attack, a real transaction, or real bank data. The family names describe real fraud patterns, but each case only models that pattern with marker signals. No real phone, security key, bank, or money was involved. The gate has never faced a real attacker and has never run in production. It is not certified or audited. The MCP demo ledger holds invented balances for demo accounts only, and the demo proof signals are written by the caller, not verified by a bank.
 
-**What the gate does:** it decides ALLOW, CHALLENGE, or BLOCK from proof signals, following the shared spec, with hard blocks on device mismatch, nonce replay, and a bad signature.
+**What the agent does:** it performs banking actions as MCP tools, and every tool call runs the HumanGate decision first, with hard blocks on device mismatch, nonce replay, and a bad signature. Full proof moves money on the demo ledger, missing proof returns step up required, and attack signals are blocked.
 
-**What the gate does not do:** it does not detect a real attack by itself. It reads signals that a real deployment must produce, such as passkey proof and device attestation. It cannot stop a human who gives away a passkey, or an insider who abuses legitimate access.
+**What the agent does not do:** it does not detect a real attack by itself. It reads signals that a real deployment must produce, such as passkey proof and device attestation. It cannot stop a human who gives away a passkey, or an insider who abuses legitimate access.
 
 ## ⚡ Try it in two minutes
 
@@ -111,11 +114,20 @@ cd ../java && mvn test
 cd ../typescript && npm test
 ```
 
+Run the MCP server, the banking agent, in two more commands:
+
+```
+python3 -m venv .venv && .venv/bin/pip install -r mcp-server/requirements.txt
+.venv/bin/python mcp-server/tests/test_mcp_client.py
+```
+
+That starts the real server and drives every tool through ALLOW, CHALLENGE, and BLOCK with a real MCP client. To run the server yourself: `.venv/bin/python mcp-server/server.py` for stdio, or `.venv/bin/python mcp-server/server.py --transport streamable-http --port 8000` for HTTP. See [mcp-server/README.md](mcp-server/README.md) for the tool list, the demo accounts, and how to connect Claude Desktop.
+
 ## ⭐ Star and share
 
 If this project helps you think about agent proof for banking, please star the repository so other builders can find it.
 
-Share it: [X](https://twitter.com/intent/tweet?text=BankShield%20HumanGate%3A%20an%20open%20source%20gate%20that%20stops%20AI%20agents%20from%20moving%20money%20without%20human%20proof.%20Python%2C%20Go%2C%20Rust%2C%20Java%20and%20TypeScript%2C%208600%20shared%20test%20cases.&url=https://github.com/rohan-fast-code/bankshield-humangate) · [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https://github.com/rohan-fast-code/bankshield-humangate) · [WhatsApp](https://wa.me/?text=BankShield%20HumanGate%3A%20an%20open%20source%20gate%20that%20stops%20AI%20agents%20from%20moving%20money%20without%20human%20proof.%20https://github.com/rohan-fast-code/bankshield-humangate) · [Telegram](https://t.me/share/url?url=https://github.com/rohan-fast-code/bankshield-humangate&text=BankShield%20HumanGate%3A%20an%20open%20source%20gate%20that%20stops%20AI%20agents%20from%20moving%20money%20without%20human%20proof.)
+Share it: [X](https://twitter.com/intent/tweet?text=BankShield%20HumanGate%3A%20an%20open%20source%20MCP%20banking%20agent%20that%20stops%20AI%20agents%20from%20moving%20money%20without%20human%20proof.%20Python%2C%20Go%2C%20Rust%2C%20Java%20and%20TypeScript%2C%208600%20shared%20test%20cases.&url=https://github.com/rohan-fast-code/bankshield-humangate) · [LinkedIn](https://www.linkedin.com/sharing/share-offsite/?url=https://github.com/rohan-fast-code/bankshield-humangate) · [WhatsApp](https://wa.me/?text=BankShield%20HumanGate%3A%20an%20open%20source%20MCP%20banking%20agent%20that%20stops%20AI%20agents%20from%20moving%20money%20without%20human%20proof.%20https://github.com/rohan-fast-code/bankshield-humangate) · [Telegram](https://t.me/share/url?url=https://github.com/rohan-fast-code/bankshield-humangate&text=BankShield%20HumanGate%3A%20an%20open%20source%20MCP%20banking%20agent%20that%20stops%20AI%20agents%20from%20moving%20money%20without%20human%20proof.)
 
 ## 💬 Talk to us
 
@@ -129,7 +141,7 @@ That demo form is not the limit of the project. This is also a production orient
 
 How to use it in a real service:
 
-1. Deploy the gate as a reverse proxy or middleware in front of finance routes. In Python, import the gate modules in this repo. In Go, Rust, Java, and TypeScript, use the stacks in this repo. In Python FastAPI, see humangate/adapters/fastapi_middleware.py and the runnable example in examples/fastapi_example.py. In Java Spring Boot, see humangate/adapters/SpringGateFilter.java for the filter pattern.
+1. Deploy the gate as a reverse proxy or middleware in front of finance routes. In Python, import the gate modules in this repo. In Go, Rust, Java, and TypeScript, use the stacks in this repo. In Python FastAPI, see humangate/adapters/fastapi_middleware.py and the runnable example in examples/fastapi_example.py. In Java Spring Boot, see humangate/adapters/SpringGateFilter.java for the filter pattern. To let an AI assistant use banking tools, deploy the MCP server in mcp-server/ and connect the assistant over MCP: every tool call runs the HumanGate proof check first.
 2. Add a bank policy file for sensitive routes, passkey requirement, attestation requirement, rate limits, and first payee delay.
 3. Add client proof: WebAuthn passkeys on the web, Keystore or Secure Enclave keys on mobile, ephemeral session keys after attestation, and request signing with timestamp and nonce.
 4. Connect state in production: Redis for nonce, rate, and traffic window state, a queue for audit and alerts, and a risk service for device and transaction scoring.
@@ -161,7 +173,7 @@ Licensed under the Apache License 2.0 OR the MIT License. Pick either one. See L
 
 ## 🏷️ Topics for GitHub
 
-banking, security, fintech, ai agents, reverse engineering, app security, api security, mobile security, passkeys, webauthn, fraud prevention, open source, python, spring boot, mcp, agent security, owasp, hacktoberfest, openssf
+agent-security, ai-agent, ai-agents, api-security, app-security, banking, fintech, fraud-prevention, hacktoberfest, mcp, mcp-server, mobile-security, model-context-protocol, open-source, openssf, passkeys, python, security, spring-boot, webauthn
 
 ## 🙏 Acknowledgement
 

@@ -4,6 +4,8 @@
 
 This is the Rust implementation of the shared gate specification for the BankShield HumanGate project. It is a small, pure decision library with no network, storage, or banking integration. Given a set of synthetic signals for a request, it computes a risk score and returns one of three decisions: ALLOW, CHALLENGE, or BLOCK.
 
+The MCP server in `../../mcp-server/` exposes these decisions as banking tools; see `../../mcp-server/README.md`.
+
 Sensitive routes are pay, trf, ben, exp, and sec. Non sensitive routes are view, login, and prof.
 
 Hard rules, checked first and in order, block on token device mismatch, on a replayed nonce, and on an invalid session key signature. Spec v2 (8600 shared vectors) then blocks on a sensitive route for destination change, mule chain, record deletion, prompt injection, or agent scope, and never allows on approval change (challenge at minimum, block at a score of 80 or above). After those rules, sensitive routes require full proof (passkey proof plus device proof plus device bound token) with a score below 50 to allow, block at a score of 80 or above, and challenge otherwise. Non sensitive routes block at a score of 80 or above and allow otherwise.
