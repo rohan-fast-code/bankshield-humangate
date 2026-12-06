@@ -15,4 +15,4 @@ webauthn==3.0.1
 # they are already installed with it; they are listed here only so the
 # test dependency is explicit.
 cbor2==6.3.0
-cryptography==50.0.2
+cryptography==51.0.1
