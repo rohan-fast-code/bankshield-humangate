@@ -17,7 +17,8 @@ the same RNG stream. Cases 6801..7400 are the v5 vectors, six new
 families appended by continuing the same RNG stream. Cases 7401..8000 are
 the v6 vectors, six new families appended by continuing the same RNG stream.
 Cases 8001..8600 are the v7 vectors, six new families appended by
-continuing the same RNG stream.
+continuing the same RNG stream. Cases 8601..9200 are the v8 vectors,
+six new families appended by continuing the same RNG stream.
 
 Demo only: all signals are synthetic, no real bank data.
 
@@ -593,6 +594,80 @@ def t_compromised_sdk_exfiltration(rng):
     # money from a datacenter IP in a headless session
 
 
+# ---- v8 templates for cases 8601..9200. Each returns a single fixed
+# expected decision that follows from docs/GATE_SPEC.md v2 in every branch.
+# No new signal and no new rule is needed: the six families below are new
+# scenario combinations of the existing v1 and v2 signals. The six new
+# signals are written explicitly on every new case, as in the v2, v3, v4,
+# v5, v6 and v7 templates.
+
+def t_vishing_voice_clone_payment(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, ov=1, np=1, dp=0,
+                dt=0, amt=rng.randint(50000, 500000)), "B"  # score 85:
+    # 20 ov + 15 np + 30 dp + 20 dt, a vishing call using a cloned voice
+    # to talk the victim into approving a payment to a new payee, with
+    # no device proof or token
+
+
+def t_stolen_secret_datacenter_burst(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, hl=1, dc=1, dp=0,
+                rpm=rng.randint(160, 400)), "B"  # score 120:
+    # 40 hl + 10 dc + 30 dp + 40 rpm, a stolen API secret used from a
+    # datacenter IP at burst rate, with no device proof
+
+
+def t_accessibility_service_drain(rng):
+    s = base("trf")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, mb=1, hl=1,
+                dp=0, dt=0, amt=rng.randint(50000, 500000)), "B"
+    # score 105: 15 mb + 40 hl + 30 dp + 20 dt, malware abusing the
+    # accessibility service to silently confirm transfers in a headless
+    # session with no device proof or token
+
+
+def t_passkey_relay_attack(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, dm=1, np=1,
+                amt=rng.randint(200000, 1500000)), "B"  # rule 1 blocks:
+    # a passkey ceremony relayed through an attacker controlled device,
+    # so the payment arrives from a different device than the one that
+    # holds the passkey, to a new payee
+
+
+def t_agent_refund_self_payment(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=1, pi=0, mc=0, rd=0, hl=1,
+                rpm=rng.randint(160, 400)), "B"  # score 115,
+    # ag blocks on a sensitive route: an agent beyond its authorized
+    # scope issuing refunds to itself at a high rate in a headless
+    # session
+
+
+def t_supply_chain_dependency_tamper(rng):
+    s = base(rng.choice(["trf", "pay"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=1, mb=1, hl=1,
+                amt=rng.randint(200000, 1500000)), "B"  # score 95,
+    # 15 mb + 40 hl + 40 rd, rd blocks on a sensitive route: a tampered
+    # dependency in the banking app build exfiltrating session data,
+    # then deleting the build record that would show the tampering
+
+
+# Ninth phase: cases 8601..9200, continuing the same rng stream.
+# (group, template, count, expected kind): WA
+# vishing_voice_clone_payment 100, API stolen_secret_datacenter_burst
+# 100, MOB accessibility_service_drain 100, AUTH passkey_relay_attack
+# 100, AI agent_refund_self_payment 100, INFRA
+# supply_chain_dependency_tamper 100.
+V8_PHASE = [("WA", t_vishing_voice_clone_payment, 100),
+            ("API", t_stolen_secret_datacenter_burst, 100),
+            ("MOB", t_accessibility_service_drain, 100),
+            ("AUTH", t_passkey_relay_attack, 100),
+            ("AI", t_agent_refund_self_payment, 100),
+            ("INFRA", t_supply_chain_dependency_tamper, 100)]
+
+
 # Eighth phase: cases 8001..8600, continuing the same rng stream.
 # (group, template, count, expected kind): WA
 # browser_extension_payment_tamper 100, API bola_payment_access 100, MOB
@@ -900,6 +975,16 @@ def build_cases():
     # All earlier phases are untouched above, so ids 1..8000 are byte
     # identical after regeneration.
     for group, template, count in V7_PHASE:
+        for _ in range(count):
+            signals, expected = template(rng)
+            cases.append({"i": next_id, "g": group, "k": "a",
+                          "t": template.__name__[2:], "s": signals,
+                          "e": expected})
+            next_id += 1
+    # Ninth phase: ids 8601..9200, continuing the same rng stream.
+    # All earlier phases are untouched above, so ids 1..8600 are byte
+    # identical after regeneration.
+    for group, template, count in V8_PHASE:
         for _ in range(count):
             signals, expected = template(rng)
             cases.append({"i": next_id, "g": group, "k": "a",

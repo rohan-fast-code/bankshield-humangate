@@ -94,11 +94,11 @@ npm run typecheck
 
 ## Verified counts
 
-Verified on 5 December 2026 against the expanded shared vector file
-(8,600 cases, spec v2). Final run:
+Verified on 7 December 2026 against the expanded shared vector file
+(9,200 cases, spec v2). Final run:
 
 ```text
-cases=8600 allow=900 challenge=1887 block=5813
+cases=9200 allow=900 challenge=1887 block=6413
 attack_allow_on_sensitive=0
 legit_false_positives=0
 ✔ shared test vectors
