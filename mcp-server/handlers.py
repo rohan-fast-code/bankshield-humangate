@@ -1,7 +1,7 @@
 """Tool handlers for the BankShield MCP server.
 
 No MCP import here, so this logic runs under plain python3 and is
-tested directly. The FastMCP tools in server.py are thin wrappers
+tested directly. The MCPServer tools in server.py are thin wrappers
 around these functions.
 
 Every handler runs HumanGate.decide on RequestSignals built from the

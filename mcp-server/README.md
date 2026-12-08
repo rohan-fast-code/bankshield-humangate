@@ -182,11 +182,11 @@ audit log contents.
 
 | File | What it is |
 | --- | --- |
-| `server.py` | FastMCP wiring, the five tools, transport selection. |
+| `server.py` | MCPServer wiring, the five tools, transport selection. |
 | `handlers.py` | Tool logic, no MCP import, tested directly. |
 | `ledger.py` | In memory demo ledger, idempotency, audit log. |
 | `signals.py` | Demo signal builder from a proof dict, demo only. |
-| `requirements.txt` | Pinned `mcp` 1.30.0 and its transport dependencies. |
+| `requirements.txt` | Pinned `mcp` 2.3.0 and its transport dependencies. |
 | `tests/test_mcp_server.py` | 14 unit checks, plain python3. |
 | `tests/test_mcp_client.py` | 17 live client checks over stdio. |
 | `audit_log.jsonl` | Created on first run, one JSON object per tool call. |

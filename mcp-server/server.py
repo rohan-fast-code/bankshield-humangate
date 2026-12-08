@@ -26,9 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "humangate"))
 import handlers
 import ledger as ledger_mod
 from gate.human_gate import HumanGate
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 
-mcp = FastMCP("bankshield-humangate")
+mcp = MCPServer("bankshield-humangate")
 GATE = HumanGate()
 LEDGER = ledger_mod.DemoLedger()
 AUDIT = ledger_mod.AuditLog()
@@ -105,9 +105,9 @@ def main():
     parser.add_argument("--port", type=int, default=int(os.environ.get("BANKSHIELD_MCP_PORT", "8000")))
     args = parser.parse_args()
     if args.transport in ("sse", "streamable-http"):
-        mcp.settings.host = args.host
-        mcp.settings.port = args.port
-    mcp.run(transport=args.transport)
+        mcp.run(transport=args.transport, host=args.host, port=args.port)
+    else:
+        mcp.run(transport=args.transport)
 
 
 if __name__ == "__main__":
