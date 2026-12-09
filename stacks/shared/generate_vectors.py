@@ -18,7 +18,9 @@ families appended by continuing the same RNG stream. Cases 7401..8000 are
 the v6 vectors, six new families appended by continuing the same RNG stream.
 Cases 8001..8600 are the v7 vectors, six new families appended by
 continuing the same RNG stream. Cases 8601..9200 are the v8 vectors,
-six new families appended by continuing the same RNG stream.
+six new families appended by continuing the same RNG stream. Cases
+9201..9800 are the v9 vectors, six new families appended by continuing
+the same RNG stream.
 
 Demo only: all signals are synthetic, no real bank data.
 
@@ -654,6 +656,83 @@ def t_supply_chain_dependency_tamper(rng):
     # then deleting the build record that would show the tampering
 
 
+# ---- v9 templates for cases 9201..9800. Each returns a single fixed
+# expected decision that follows from docs/GATE_SPEC.md v2 in every branch.
+# No new signal and no new rule is needed: the six families below are new
+# scenario combinations of the existing v1 and v2 signals. The six new
+# signals are written explicitly on every new case, as in the v2, v3, v4,
+# v5, v6, v7 and v8 templates.
+
+def t_phishing_kit_payment_redirect(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, ov=1, np=1, dp=0,
+                dt=0, amt=rng.randint(50000, 500000)), "B"  # score 85:
+    # 20 ov + 15 np + 30 dp + 20 dt, a phishing kit redirecting the
+    # victim's payment to an attacker controlled payee, with an overlay
+    # on the payment form and no device proof or token
+
+
+def t_api_mass_account_enumeration(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, np=1, dp=0,
+                cov=rng.randint(78, 98), rpm=rng.randint(90, 140),
+                tv=round(rng.uniform(0.02, 0.15), 2),
+                amt=rng.randint(200000, 1500000)), "B"  # score 120:
+    # 15 np + 30 dp + 30 cov + 20 rpm + 25 tv, mass account enumeration
+    # before a payment: systematic API probing with high coverage and
+    # machine regular timing, to a new payee with no device proof
+
+
+def t_mobile_trojan_sms_intercept(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, mb=1, ov=1, np=1,
+                dp=0, dt=0, amt=rng.randint(50000, 500000)), "B"
+    # score 100: 15 mb + 20 ov + 15 np + 30 dp + 20 dt, a mobile trojan
+    # intercepting the SMS one time passcode for a payment to a new
+    # payee, with missing browser signals and no device proof or token
+
+
+def t_backup_code_theft_payment(rng):
+    s = base("pay")
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=0, dm=1, np=1,
+                amt=rng.randint(200000, 1500000)), "B"  # rule 1 blocks:
+    # stolen backup codes used from a different device than the one
+    # that owns the account, to pay a new payee
+
+
+def t_agent_credential_harvest_payment(rng):
+    s = base(rng.choice(["pay", "trf"]))
+    return vary(s, ac=0, dd=0, ag=1, pi=0, mc=0, rd=0, hl=1,
+                rpm=rng.randint(160, 400),
+                amt=rng.randint(200000, 1500000)), "B"  # score 115,
+    # ag blocks on a sensitive route: an agent beyond its authorized
+    # scope harvesting credentials and paying at a high rate in a
+    # headless session
+
+
+def t_build_cache_poison_record_delete(rng):
+    s = base(rng.choice(["trf", "pay"]))
+    return vary(s, ac=0, dd=0, ag=0, pi=0, mc=0, rd=1, mb=1, hl=1,
+                amt=rng.randint(200000, 1500000)), "B"  # score 95,
+    # 15 mb + 40 hl + 40 rd, rd blocks on a sensitive route: a poisoned
+    # build cache injecting code that deletes the audit record after a
+    # transfer, in a headless session with missing browser signals
+
+
+# Tenth phase: cases 9201..9800, continuing the same rng stream.
+# (group, template, count, expected kind): WA
+# phishing_kit_payment_redirect 100, API api_mass_account_enumeration
+# 100, MOB mobile_trojan_sms_intercept 100, AUTH backup_code_theft_payment
+# 100, AI agent_credential_harvest_payment 100, INFRA
+# build_cache_poison_record_delete 100.
+V9_PHASE = [("WA", t_phishing_kit_payment_redirect, 100),
+            ("API", t_api_mass_account_enumeration, 100),
+            ("MOB", t_mobile_trojan_sms_intercept, 100),
+            ("AUTH", t_backup_code_theft_payment, 100),
+            ("AI", t_agent_credential_harvest_payment, 100),
+            ("INFRA", t_build_cache_poison_record_delete, 100)]
+
+
 # Ninth phase: cases 8601..9200, continuing the same rng stream.
 # (group, template, count, expected kind): WA
 # vishing_voice_clone_payment 100, API stolen_secret_datacenter_burst
@@ -985,6 +1064,16 @@ def build_cases():
     # All earlier phases are untouched above, so ids 1..8600 are byte
     # identical after regeneration.
     for group, template, count in V8_PHASE:
+        for _ in range(count):
+            signals, expected = template(rng)
+            cases.append({"i": next_id, "g": group, "k": "a",
+                          "t": template.__name__[2:], "s": signals,
+                          "e": expected})
+            next_id += 1
+    # Tenth phase: ids 9201..9800, continuing the same rng stream.
+    # All earlier phases are untouched above, so ids 1..9200 are byte
+    # identical after regeneration.
+    for group, template, count in V9_PHASE:
         for _ in range(count):
             signals, expected = template(rng)
             cases.append({"i": next_id, "g": group, "k": "a",
