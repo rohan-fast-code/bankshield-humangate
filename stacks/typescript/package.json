@@ -4,8 +4,9 @@
     "private": true,
     "scripts": {
         "example": "node examples/example.ts",
+        "middleware-example": "node examples/http-server.ts",
         "bench": "node bench/bench.ts",
-        "test": "node --test test/vectors.test.ts",
+        "test": "node --test test/vectors.test.ts test/middleware.test.ts",
         "typecheck": "tsc --noEmit"
     },
     "type": "module",

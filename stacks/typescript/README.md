@@ -24,20 +24,34 @@ not make any service certified, compliant, or safe for real financial use.
 ## Layout
 
 - `package.json` — package `bankshield-humangate-ts`, type `module`, no
-  runtime dependencies. Scripts: `test`, `example`, `typecheck`.
+  runtime dependencies. Scripts: `test`, `example`,
+  `middleware-example`, `bench`, `typecheck`.
 - `tsconfig.json` — strict TypeScript, `NodeNext` modules, `noEmit`.
 - `src/gate.ts` — `Signals` interface, `Decision` type
   (`"ALLOW" | "CHALLENGE" | "BLOCK"`), `score`, `isSensitive`, and
   `decide`. Uses only erasable TypeScript syntax (interfaces and type
   annotations; no enums, namespaces, or parameter properties), so it runs
   directly under Node 24 native TypeScript support with no build step.
+- `src/middleware.ts` — `gateMiddleware` for a plain Node `http` server
+  (standard library only, no framework): gated paths `/pay`, `/transfer`,
+  `/beneficiary`, `/export` map to route codes `pay`, `trf`, `ben`, `exp`;
+  ALLOW passes through, CHALLENGE answers 401, BLOCK answers 403, and a
+  signal builder failure blocks instead of allowing. `signalsFromRequest`
+  builds demo signals from `X-` headers; a real app passes its own
+  builder that reads verified proof.
 - `examples/example.ts` — three demo cases: a full proof payment that
   ALLOWs, a replayed nonce that BLOCKs, and a missing passkey case that
   CHALLENGEs.
+- `examples/http-server.ts` — demo server on port 8080 using the
+  middleware: `POST /pay` is gated, `GET /balance` needs no proof.
 - `test/vectors.test.ts` — shared vector test using `node:test` and
   `node:assert`. It loads `../shared/test_vectors.json` relative to this
   project directory (the file is not copied), asserts every case, and
   checks the hard pass rules.
+- `test/middleware.test.ts` — middleware test using `node:test`: starts a
+  real server on localhost and checks full proof pay (200), replayed
+  nonce (403), missing passkey (401), headless agent (403), read only
+  balance with no proof (200), and a failing signal builder (403).
 - `package-lock.json` — lockfile for the devDependencies only
   (`typescript` and `@types/node`).
 
@@ -74,7 +88,7 @@ needed. Install the devDependencies once for the typecheck script:
 npm install
 ```
 
-Run the shared vector test:
+Run the shared vector and middleware tests:
 
 ```sh
 npm test
@@ -85,6 +99,17 @@ Run the example:
 ```sh
 npm run example
 ```
+
+Run the demo HTTP server (port 8080, or set `PORT`):
+
+```sh
+npm run middleware-example
+```
+
+Then try it: full proof `POST /pay` with `X-Passkey: 1`,
+`X-Device-Proof: 1`, `X-Device-Token: 1` returns 200; the same request
+with `X-Nonce-Replayed: 1` returns 403; without `X-Passkey` it returns
+401; `GET /balance` needs no proof at all.
 
 Typecheck without emitting output:
 
@@ -117,6 +142,21 @@ The example prints:
 full proof payment: ALLOW
 replayed nonce payment: BLOCK
 missing passkey payment: CHALLENGE
+```
+
+The middleware test passes all 6 checks against a real localhost
+server:
+
+```text
+✔ full proof payment passes through
+✔ replayed nonce payment is blocked
+✔ missing passkey payment is challenged
+✔ headless agent payment is blocked
+✔ read only balance needs no proof
+✔ signal builder failure blocks instead of allowing
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0
 ```
 
 Typecheck (`tsc --noEmit`, TypeScript 7.0.2) passes with no errors.
